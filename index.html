@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Características geométricas de secciones armadas</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header>CARACTERÍSTICAS GEOMÉTRICAS DE VIGAS ARMADAS</header>
+  <main>
+    <form id="datos" novalidate autocomplete="off">
+
+      <table class="caja ala">
+        <thead>
+          <tr><th colspan="3">ALA SUPERIOR</th></tr>
+          <tr class="rotulos"><td class="rot">Chapas: <span class="radios"><label><input type="radio" name="supN" value="0"> 0</label><label><input type="radio" name="supN" value="1" checked> 1</label><label><input type="radio" name="supN" value="2"> 2</label></span></td><td>Ancho (mm)</td><td>Espesor (mm)</td></tr>
+        </thead>
+        <tbody>
+          <tr id="supExt"><td class="rot">Chapa exterior</td>
+            <td><input type="number" id="supExtB" value="150" min="1" step="1" aria-label="Ancho de la chapa exterior, ala superior"></td>
+            <td><input type="number" id="supExtT" value="10" min="5" step="1" aria-label="Espesor de la chapa exterior, ala superior"></td></tr>
+          <tr id="supInt"><td class="rot" id="supIntRot">Chapa</td>
+            <td><input type="number" id="supIntB" value="200" min="1" step="1" aria-label="Ancho de la chapa, ala superior"></td>
+            <td><input type="number" id="supIntT" value="15" min="5" step="1" aria-label="Espesor de la chapa, ala superior"></td></tr>
+        </tbody>
+      </table>
+
+      <table class="caja alma">
+        <thead>
+          <tr><th colspan="4">ALMA</th></tr>
+          <tr class="rotulos"><td colspan="2" class="rot"><span class="radios"><label><input type="radio" name="almaTipo" value="chapa" checked> Chapa</label><label><input type="radio" name="almaTipo" value="perfil"> Perfil comercial</label></span></td>
+            <td colspan="2" class="rot">Número: <span class="radios"><label><input type="radio" name="almaN" value="1" checked> 1</label><label><input type="radio" name="almaN" value="2"> 2</label></span></td></tr>
+          <tr class="rotulos">
+            <td class="solo-chapa">Altura (mm)</td><td class="solo-chapa">Espesor (mm)</td>
+            <td class="solo-perfil rot" hidden>Serie</td><td class="solo-perfil rot" hidden>Perfil</td>
+            <td><span class="solo-dos" id="luzRot">Luz libre (mm)</span></td><td class="rot"><span class="con-disp">Disposición</span></td></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="solo-chapa"><input type="number" id="almaH" value="500" min="1" step="1" aria-label="Altura del alma"></td>
+            <td class="solo-chapa"><input type="number" id="almaT" value="10" min="5" step="1" aria-label="Espesor del alma"></td>
+            <td class="solo-perfil" hidden><select id="serie" aria-label="Serie"></select></td>
+            <td class="solo-perfil" hidden><select id="perfil" aria-label="Perfil"></select></td>
+            <td><input class="solo-dos" type="number" id="luz" value="100" min="0" step="1" aria-label="Luz libre"><input class="solo-dos" type="number" id="vuelo" value="15" min="0" step="1" aria-label="Vuelo de la chapa horizontal" title="Lo que sobresale la chapa horizontal por fuera de cada vertical" hidden></td>
+            <td><select class="con-disp" id="dispCh" aria-label="Disposición de las chapas verticales"><option value="luz">Por luz libre</option><option value="cajon">En cajón</option></select><select class="con-disp" id="disp" aria-label="Disposición de los UPN"><option value="cajon">[ ] En cajón</option><option value="espalda">] [ Espalda</option></select></td></tr>
+        </tbody>
+      </table>
+      <table class="caja pieza" title="Propiedades de una sola pieza del alma">
+        <thead>
+          <tr class="rotulos"><td>h</td><td>b</td><td>t<sub>w</sub></td><td>t<sub>f</sub></td><td>A</td><td>I<sub>y</sub></td><td>I<sub>z</sub></td></tr>
+          <tr class="unidades"><td>mm</td><td>mm</td><td>mm</td><td>mm</td><td>cm<sup>2</sup></td><td>cm<sup>4</sup></td><td>cm<sup>4</sup></td></tr>
+        </thead>
+        <tbody><tr><td id="pH"></td><td id="pB"></td><td id="pTw"></td><td id="pTf"></td><td id="pA"></td><td id="pIy"></td><td id="pIz"></td></tr></tbody>
+      </table>
+
+      <table class="caja ala">
+        <thead>
+          <tr><th colspan="3">ALA INFERIOR<label class="igual"><input type="checkbox" id="infIgual"> igual que la superior</label></th></tr>
+          <tr class="rotulos"><td class="rot">Chapas: <span class="radios"><label><input type="radio" name="infN" value="0"> 0</label><label><input type="radio" name="infN" value="1" checked> 1</label><label><input type="radio" name="infN" value="2"> 2</label></span></td><td>Ancho (mm)</td><td>Espesor (mm)</td></tr>
+        </thead>
+        <tbody>
+          <tr id="infInt"><td class="rot" id="infIntRot">Chapa</td>
+            <td><input type="number" id="infIntB" value="200" min="1" step="1" aria-label="Ancho de la chapa, ala inferior"></td>
+            <td><input type="number" id="infIntT" value="15" min="5" step="1" aria-label="Espesor de la chapa, ala inferior"></td></tr>
+          <tr id="infExt"><td class="rot">Chapa exterior</td>
+            <td><input type="number" id="infExtB" value="150" min="1" step="1" aria-label="Ancho de la chapa exterior, ala inferior"></td>
+            <td><input type="number" id="infExtT" value="10" min="5" step="1" aria-label="Espesor de la chapa exterior, ala inferior"></td></tr>
+        </tbody>
+      </table>
+    </form>
+
+    <section class="salida">
+      <div class="dibujo">
+        <h2>Dibujo de la sección <small>(cotas en mm; z en cm)</small></h2>
+        <div class="hueco"><canvas id="lienzo" role="img" aria-label="Sección compuesta a escala"></canvas></div>
+        <p id="aviso" class="aviso" aria-live="polite"></p>
+      </div>
+      <table class="caja resultados">
+        <thead><tr><th colspan="16">VIGA ARMADA: <span>Propiedades geométricas</span></th></tr></thead>
+        <tbody><tr class="rotulos"><td title="Área">A</td><td title="Peso por metro (7850 kg/m³)">Peso</td><td title="Altura total">h</td><td title="Ancho total">b</td><td title="Del centro de gravedad al borde superior">z<sub>s</sub></td><td title="Del centro de gravedad al borde inferior">z<sub>i</sub></td><td title="Momento de inercia, eje y">I<sub>y</sub></td><td title="Módulo elástico superior">W<sub>el,y,s</sub></td><td title="Módulo elástico inferior">W<sub>el,y,i</sub></td><td title="Módulo plástico, eje y">W<sub>pl,y</sub></td><td title="De la fibra neutra plástica al borde superior">z<sub>pl</sub></td><td title="Radio de giro, eje y">i<sub>y</sub></td><td title="Momento de inercia, eje z">I<sub>z</sub></td><td title="Módulo elástico, eje z">W<sub>el,z</sub></td><td title="Módulo plástico, eje z">W<sub>pl,z</sub></td><td title="Radio de giro, eje z">i<sub>z</sub></td></tr><tr class="unidades"><td>cm<sup>2</sup></td><td>kg/m</td><td>mm</td><td>mm</td><td>cm</td><td>cm</td><td>cm<sup>4</sup></td><td>cm<sup>3</sup></td><td>cm<sup>3</sup></td><td>cm<sup>3</sup></td><td>cm</td><td>cm</td><td>cm<sup>4</sup></td><td>cm<sup>3</sup></td><td>cm<sup>3</sup></td><td>cm</td></tr><tr class="valores"><td data-r="A">—</td><td data-r="P">—</td><td data-r="H">—</td><td data-r="B">—</td><td data-r="zs">—</td><td data-r="zi">—</td><td data-r="Iy">—</td><td data-r="Wys">—</td><td data-r="Wyi">—</td><td data-r="Wpy">—</td><td data-r="zpl">—</td><td data-r="iy">—</td><td data-r="Iz">—</td><td data-r="Wz">—</td><td data-r="Wpz">—</td><td data-r="iz">—</td></tr></tbody>
+      </table>
+      <p class="nota">y: eje horizontal &nbsp;·&nbsp; z: eje vertical &nbsp;·&nbsp; z<sub>s</sub>, z<sub>i</sub>: del centro de gravedad al borde superior e inferior &nbsp;·&nbsp; z<sub>pl</sub>: de la fibra neutra plástica al borde superior</p>
+    </section>
+  </main>
+  <script src="scripts/perfiles.js"></script>
+  <script src="scripts/calculo.js"></script>
+  <script src="scripts/dibujo.js"></script>
+  <script src="scripts/main.js"></script>
+</body>
+</html>

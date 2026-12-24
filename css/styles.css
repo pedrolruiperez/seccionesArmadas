@@ -1,0 +1,83 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font: 14px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: #111;
+  background: #fff;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color-scheme: light;
+}
+
+header { background: #f8f9fa; padding: 9px 15px; font-size: 17px; font-weight: 700; }
+
+/* Datos a la izquierda; dibujo y, debajo, resultados a la derecha. Todo cabe en el alto de la ventana */
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: 460px minmax(0, 1fr); gap: 24px; padding: 10px 14px; }
+form { display: flex; flex-direction: column; gap: 14px; }
+.salida { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+
+/* Cajas */
+.caja { width: 100%; border-collapse: collapse; table-layout: fixed; outline: 1px solid #adb5bd; outline-offset: -1px; }
+.caja th, .caja td { border: 1px solid #dee2e6; padding: 2px 4px; text-align: right; height: 24px; font-weight: 400; white-space: nowrap; }
+.caja th { text-align: left; font-weight: 700; }
+.caja .rot { text-align: left; }
+.rotulos td { background: #f8f9fa; }
+.unidades td { background: #f8f9fa; font-size: 10px; height: 16px; padding-block: 0; }
+sub, sup { font-size: .72em; line-height: 0; }
+
+.ala th { background: #b58dbb; }
+.ala .rot { width: 46%; }
+.alma th { background: #8f9fd3; }
+.pieza { margin-top: -14px; }
+.pieza td { font-size: 13px; height: 21px; }
+.pieza .unidades td { font-size: 10px; height: 15px; }
+.resultados th { background: #bc6c7f; }
+.resultados th span { font-weight: 400; }
+/* Una sola fila con el ancho del dibujo; main.js reduce la letra si hace falta para que quepa */
+.resultados { flex: none; margin-top: 10px; table-layout: auto; }
+.resultados td { padding-inline: 3px; }
+.resultados .valores td { font-variant-numeric: tabular-nums; }
+
+/* Controles */
+input[type=number], select { width: 100%; height: 24px; font: inherit; font-size: 13px; border: 1px solid #ced4da; border-radius: 5px; background: #fff; color: #111; }
+input[type=number] { text-align: right; padding: 0 4px; }
+input:focus-visible, select:focus-visible { outline: 2px solid rgba(40, 12, 165, .45); outline-offset: 0; }
+input[type=radio], input[type=checkbox] { accent-color: rgb(17, 18, 87); margin: 0 3px 0 0; vertical-align: -2px; }
+.radios label { margin-right: 10px; cursor: pointer; }
+.igual { float: right; font-weight: 400; cursor: pointer; }
+.inactiva td { color: #adb5bd; }
+input:disabled { background: #f1f3f5; color: #868e96; }
+.inactiva input:disabled { color: transparent; }
+.no-valido { border-color: #d00000 !important; background: #fff0f0 !important; }
+.oculta { visibility: hidden; }
+
+/* Dibujo */
+.dibujo { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1px solid #adb5bd; border-radius: 8px; overflow: hidden; }
+.dibujo h2 { margin: 0; padding: 5px 14px; font-size: 14px; color: rgb(40, 12, 165); background: #eceef1; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+.hueco { flex: 1; min-height: 0; position: relative; }
+.hueco canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sin-actualizar { opacity: .25; }
+.aviso { margin: 0; height: 24px; line-height: 24px; padding: 0 12px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aviso.error { background: #fde8e8; color: #a00000; }
+.aviso.atencion { background: #fff3cd; color: #664d03; }
+.nota { margin: 4px 2px 0; font-size: 11px; color: #555; }
+
+/* Ventanas pequenas (movil o mucho zoom): una columna, con desplazamiento vertical */
+@media (max-width: 1199px), (max-height: 559px) {
+  body { height: auto; }
+  .hueco { flex: none; height: 380px; }
+  .aviso { height: auto; min-height: 24px; white-space: normal; }
+}
+@media (max-width: 1199px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  form { max-width: 560px; }
+}
+@media (max-width: 700px) {
+  .resultados { display: block; overflow-x: auto; }
+  .resultados td { min-width: 66px; }
+  .rotulos td, .caja th { white-space: normal; }
+}
+.dibujo h2 small { font-weight: 400; font-size: 12px; color: #555; }
