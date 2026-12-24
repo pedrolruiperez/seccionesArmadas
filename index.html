@@ -3,8 +3,101 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Características geométricas de secciones armadas</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <title>Características geométricas de vigas armadas</title>
+  <style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font: 15px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif;
+  color: #111;
+  background: #fff;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color-scheme: light;
+}
+
+header { background: #f8f9fa; min-height: 48px; padding: 9px 15px; font-size: 20px; line-height: 30px; font-weight: 700; }
+
+/* Mismo tipo de letra que la app de refuerzos (el dibujo, en Arial) */
+/* Datos a la izquierda; dibujo y, debajo, resultados a la derecha. Todo cabe en el alto de la ventana */
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: 460px minmax(0, 1fr); gap: 24px; padding: 10px 14px; }
+form { display: flex; flex-direction: column; gap: 14px; }
+.salida { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+
+/* Cajas */
+.caja { width: 100%; border-collapse: collapse; table-layout: fixed; outline: 1px solid #adb5bd; outline-offset: -1px; }
+.caja th, .caja td { border: 1px solid #dee2e6; padding: 2px 4px; text-align: right; height: 24px; font-weight: 400; white-space: nowrap; }
+.caja th { text-align: left; font-weight: 700; }
+.caja .rot { text-align: left; }
+.rotulos td { background: #f8f9fa; }
+.unidades td { background: #f8f9fa; font-size: 11px; height: 16px; padding-block: 0; }
+sub, sup { font-size: .72em; line-height: 0; }
+
+.ala th { background: #b58dbb; }
+.ala .rot { width: 46%; }
+.alma th { background: #8f9fd3; }
+.pieza { margin-top: -14px; }
+.pieza td { font-size: 15px; height: 21px; }
+.pieza .unidades td { font-size: 11px; height: 15px; }
+.resultados th { background: #bc6c7f; }
+.resultados th span { font-weight: 400; }
+/* Una sola fila con el ancho del dibujo; main.js reduce la letra si hace falta para que quepa */
+.resultados { flex: none; margin-top: 10px; table-layout: auto; }
+.resultados td { padding-inline: 3px; }
+.resultados .valores td { font-variant-numeric: tabular-nums; }
+
+/* Controles */
+input[type=number], select { width: 100%; height: 24px; font: inherit; font-size: 16px; border: 1px solid #ced4da; border-radius: 5px; background: #fff; color: #111; }
+select { font-size: 13px; }
+input[type=number] { text-align: right; padding: 0 4px; }
+input:focus-visible, select:focus-visible { outline: 2px solid rgba(40, 12, 165, .45); outline-offset: 0; }
+input[type=radio], input[type=checkbox] { accent-color: rgb(17, 18, 87); margin: 0 3px 0 0; vertical-align: -2px; }
+.radios label { margin-right: 10px; cursor: pointer; }
+.igual { float: right; font-weight: 400; cursor: pointer; }
+.inactiva td { color: #adb5bd; }
+input:disabled { background: #f1f3f5; color: #868e96; }
+.inactiva input:disabled { color: transparent; }
+.no-valido { border-color: #d00000 !important; background: #fff0f0 !important; }
+.oculta { visibility: hidden; }
+
+/* Dibujo */
+.dibujo { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1px solid #adb5bd; border-radius: 8px; overflow: hidden; }
+.dibujo h2 { margin: 0; padding: 5px 14px; font-size: 15px; color: rgb(40, 12, 165); background: #eceef1; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+.hueco { flex: 1; min-height: 0; position: relative; }
+.hueco canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sin-actualizar { opacity: .25; }
+.aviso { margin: 0; height: 24px; line-height: 24px; padding: 0 12px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aviso.error { background: #fde8e8; color: #a00000; }
+.aviso.atencion { background: #fff3cd; color: #664d03; }
+.nota { margin: 4px 2px 0; font-size: 11px; color: #555; }
+
+/* Ventanas pequenas (movil o mucho zoom): una columna, con desplazamiento vertical */
+@media (max-width: 1199px), (max-height: 559px) {
+  body { height: auto; }
+  .hueco { flex: none; height: 380px; }
+  .aviso { height: auto; min-height: 24px; white-space: normal; }
+}
+@media (max-width: 1199px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  form { max-width: 560px; }
+}
+@media (max-width: 700px) {
+  .resultados { display: block; overflow-x: auto; }
+  .resultados td { min-width: 66px; }
+  .rotulos td, .caja th { white-space: normal; }
+}
+.dibujo h2 small { font-weight: 400; font-size: 12px; color: #555; }
+
+/* Propiedades de una pieza: mas ancho para las inercias */
+.pieza td:nth-child(-n+4) { width: 11%; }
+.pieza td:nth-child(5) { width: 16%; }
+.pieza td:nth-child(6) { width: 21%; }
+.pieza td:nth-child(7) { width: 19%; }
+.radios label:last-child { margin-right: 0; }
+</style>
 </head>
 <body>
   <header>CARACTERÍSTICAS GEOMÉTRICAS DE VIGAS ARMADAS</header>
@@ -83,9 +176,578 @@
       <p class="nota">y: eje horizontal &nbsp;·&nbsp; z: eje vertical &nbsp;·&nbsp; z<sub>s</sub>, z<sub>i</sub>: del centro de gravedad al borde superior e inferior &nbsp;·&nbsp; z<sub>pl</sub>: de la fibra neutra plástica al borde superior</p>
     </section>
   </main>
-  <script src="scripts/perfiles.js"></script>
-  <script src="scripts/calculo.js"></script>
-  <script src="scripts/dibujo.js"></script>
-  <script src="scripts/main.js"></script>
+  <script>
+// Perfiles comerciales. Dimensiones (H, B, Tw, Tf, r1, r2) en mm; A en cm2; I en cm4; W en cm3; i en cm.
+// xcdg (solo UPN): distancia, en cm, del centro de gravedad a la cara exterior del alma.
+// El peso no figura: la app lo calcula con la densidad del acero.
+var perfiles = {
+
+    IPN: [
+        { perfil: "IPN 80", H: 80, B: 42, Tw: 3.9, Tf: 5.9, r1: 3.9, r2: 2.3, A: 7.5724, Iy: 77.6626, Wey: 19.4157, Wpy: 22.7021, iy: 3.2, Iz: 6.2762, Wez: 2.9887, Wpz: 4.9777, iz: 0.91 },
+        { perfil: "IPN 100", H: 100, B: 50, Tw: 4.5, Tf: 6.8, r1: 4.5, r2: 2.7, A: 10.6238, Iy: 170.2554, Wey: 34.0511, Wpy: 39.7319, iy: 4, Iz: 12.1437, Wez: 4.8575, Wpz: 8.1186, iz: 1.07 },
+        { perfil: "IPN 120", H: 120, B: 58, Tw: 5.1, Tf: 7.7, r1: 5.1, r2: 3.1, A: 14.1778, Iy: 327.0348, Wey: 54.5058, Wpy: 63.5211, iy: 4.8, Iz: 21.3813, Wez: 7.3729, Wpz: 12.3539, iz: 1.23 },
+        { perfil: "IPN 140", H: 140, B: 66, Tw: 5.7, Tf: 8.6, r1: 5.7, r2: 3.4, A: 18.2388, Iy: 572.3341, Wey: 81.762, Wpy: 95.2085, iy: 5.6, Iz: 35.1234, Wez: 10.6435, Wpz: 17.8598, iz: 1.39 },
+        { perfil: "IPN 160", H: 160, B: 74, Tw: 6.3, Tf: 9.5, r1: 6.3, r2: 3.8, A: 22.7985, Iy: 933.8666, Wey: 116.7333, Wpy: 135.8581, iy: 6.4, Iz: 54.5443, Wez: 14.7417, Wpz: 24.7751, iz: 1.55 },
+        { perfil: "IPN 180", H: 180, B: 82, Tw: 6.9, Tf: 10.4, r1: 6.9, r2: 4.1, A: 27.866, Iy: 1443.9172, Wey: 160.4352, Wpy: 186.6445, iy: 7.2, Iz: 81.1515, Wez: 19.793, Wpz: 33.2934, iz: 1.71 },
+        { perfil: "IPN 200", H: 200, B: 90, Tw: 7.5, Tf: 11.3, r1: 7.5, r2: 4.5, A: 33.4315, Iy: 2137.5452, Wey: 213.7545, Wpy: 248.6031, iy: 8, Iz: 116.3587, Wez: 25.8575, Wpz: 43.5406, iz: 1.87 },
+        { perfil: "IPN 220", H: 220, B: 98, Tw: 8.1, Tf: 12.2, r1: 8.1, r2: 4.9, A: 39.4997, Iy: 3054.477, Wey: 277.6797, Wpy: 322.8793, iy: 8.79, Iz: 161.9284, Wez: 33.0466, Wpz: 55.696, iz: 2.02 },
+        { perfil: "IPN 240", H: 240, B: 106, Tw: 8.7, Tf: 13.1, r1: 8.7, r2: 5.2, A: 46.0769, Iy: 4238.8229, Wey: 353.2352, Wpy: 410.6566, iy: 9.59, Iz: 219.8876, Wez: 41.4882, Wpz: 69.9555, iz: 2.18 },
+        { perfil: "IPN 260", H: 260, B: 113, Tw: 9.4, Tf: 14.1, r1: 9.4, r2: 5.6, A: 53.3213, Iy: 5734.0555, Wey: 441.0812, Wpy: 513.3646, iy: 10.37, Iz: 287.2094, Wez: 50.8335, Wpz: 85.8192, iz: 2.32 },
+        { perfil: "IPN 280", H: 280, B: 119, Tw: 10.1, Tf: 15.2, r1: 10.1, r2: 6.1, A: 61.0111, Iy: 7574.4954, Wey: 541.0354, Wpy: 630.6191, iy: 11.14, Iz: 362.8009, Wez: 60.9749, Wpz: 103.0331, iz: 2.44 },
+        { perfil: "IPN 300", H: 300, B: 125, Tw: 10.8, Tf: 16.2, r1: 10.8, r2: 6.5, A: 68.9915, Iy: 9784.2532, Wey: 652.2835, Wpy: 761.4059, iy: 11.91, Iz: 449.2524, Wez: 71.8804, Wpz: 121.6435, iz: 2.55 },
+        { perfil: "IPN 320", H: 320, B: 131, Tw: 11.5, Tf: 17.3, r1: 11.5, r2: 6.9, A: 77.7017, Iy: 12492.751, Wey: 780.7969, Wpy: 912.4808, iy: 12.68, Iz: 553.9575, Wez: 84.5737, Wpz: 143.2101, iz: 2.67 },
+        { perfil: "IPN 340", H: 340, B: 137, Tw: 12.2, Tf: 18.3, r1: 12.2, r2: 7.3, A: 86.6743, Iy: 15668.1573, Wey: 921.6563, Wpy: 1078.4077, iy: 13.45, Iz: 671.4981, Wez: 98.0289, Wpz: 166.2222, iz: 2.78 },
+        { perfil: "IPN 360", H: 360, B: 143, Tw: 13, Tf: 19.5, r1: 13, r2: 7.8, A: 96.9774, Iy: 19573.2136, Wey: 1087.4008, Wpy: 1274.1644, iy: 14.21, Iz: 816.1784, Wez: 114.1508, Wpz: 193.7538, iz: 2.9 },
+        { perfil: "IPN 380", H: 380, B: 149, Tw: 13.7, Tf: 20.5, r1: 13.7, r2: 8.2, A: 106.971, Iy: 23975.8146, Wey: 1261.885, Wpy: 1480.0965, iy: 14.97, Iz: 972.0464, Wez: 130.476, Wpz: 221.7377, iz: 3.01 },
+        { perfil: "IPN 400", H: 400, B: 155, Tw: 14.4, Tf: 21.6, r1: 14.4, r2: 8.6, A: 117.7366, Iy: 29170.6382, Wey: 1458.5319, Wpy: 1712.0781, iy: 15.74, Iz: 1155.3718, Wez: 149.0802, Wpz: 253.4791, iz: 3.13 },
+        { perfil: "IPN 450", H: 450, B: 170, Tw: 16.2, Tf: 24.3, r1: 16.2, r2: 9.7, A: 146.931, Iy: 45786.8091, Wey: 2034.9693, Wpy: 2393.5516, iy: 17.65, Iz: 1721.1664, Wez: 202.4902, Wpz: 345.0054, iz: 3.42 },
+        { perfil: "IPN 500", H: 500, B: 185, Tw: 18, Tf: 27, r1: 18, r2: 10.8, A: 179.3425, Iy: 68641.1651, Wey: 2745.6466, Wpy: 3234.8745, iy: 19.56, Iz: 2471.9213, Wez: 267.2347, Wpz: 456.1516, iz: 3.71 },
+        { perfil: "IPN 550", H: 550, B: 200, Tw: 19, Tf: 30, r1: 19, r2: 11.9, A: 212.0322, Iy: 98940.1375, Wey: 3597.8232, Wpy: 4229.0576, iy: 21.6, Iz: 3479.622, Wez: 347.9622, Wpz: 590.6606, iz: 4.05 },
+        { perfil: "IPN 600", H: 600, B: 215, Tw: 21.6, Tf: 32.4, r1: 21.6, r2: 13, A: 253.8171, Iy: 138771.3316, Wey: 4625.7111, Wpy: 5464.2321, iy: 23.38, Iz: 4676.9489, Wez: 435.065, Wpz: 744.8983, iz: 4.29 }
+    ],
+
+    IPE: [
+        { perfil: "IPE 80", H: 80, B: 46, Tw: 3.8, Tf: 5.2, r1: 5, r2: 0, A: 7.6434, Iy: 80.1377, Wey: 20.0344, Wpy: 23.217, iy: 3.24, Iz: 8.489, Wez: 3.6909, Wpz: 5.8176, iz: 1.05 },
+        { perfil: "IPE 100", H: 100, B: 55, Tw: 4.1, Tf: 5.7, r1: 7, r2: 0, A: 10.3232, Iy: 171.0121, Wey: 34.2024, Wpy: 39.4068, iy: 4.07, Iz: 15.9187, Wez: 5.7886, Wpz: 9.1456, iz: 1.24 },
+        { perfil: "IPE 120", H: 120, B: 64, Tw: 4.4, Tf: 6.3, r1: 7, r2: 0, A: 13.2102, Iy: 317.7534, Wey: 52.9589, Wpy: 60.725, iy: 4.9, Iz: 27.6682, Wez: 8.6463, Wpz: 13.5805, iz: 1.45 },
+        { perfil: "IPE 140", H: 140, B: 73, Tw: 4.7, Tf: 6.9, r1: 7, r2: 0, A: 16.426, Iy: 541.224, Wey: 77.3177, Wpy: 88.3444, iy: 5.74, Iz: 44.9178, Wez: 12.3062, Wpz: 19.2466, iz: 1.65 },
+        { perfil: "IPE 160", H: 160, B: 82, Tw: 5, Tf: 7.4, r1: 9, r2: 0, A: 20.0913, Iy: 869.2929, Wey: 108.6616, Wpy: 123.8597, iy: 6.58, Iz: 68.3146, Wez: 16.6621, Wpz: 26.0999, iz: 1.84 },
+        { perfil: "IPE 180", H: 180, B: 91, Tw: 5.3, Tf: 8, r1: 9, r2: 0, A: 23.9473, Iy: 1316.959, Wey: 146.3288, Wpy: 166.415, iy: 7.42, Iz: 100.8504, Wez: 22.1649, Wpz: 34.5997, iz: 2.05 },
+        { perfil: "IPE 200", H: 200, B: 100, Tw: 5.6, Tf: 8.5, r1: 12, r2: 0, A: 28.4841, Iy: 1943.1683, Wey: 194.3168, Wpy: 220.6386, iy: 8.26, Iz: 142.3683, Wez: 28.4737, Wpz: 44.6122, iz: 2.24 },
+        { perfil: "IPE 220", H: 220, B: 110, Tw: 5.9, Tf: 9.2, r1: 12, r2: 0, A: 33.3705, Iy: 2771.8388, Wey: 251.9853, Wpy: 285.406, iy: 9.11, Iz: 204.8862, Wez: 37.252, Wpz: 58.1104, iz: 2.48 },
+        { perfil: "IPE 240", H: 240, B: 120, Tw: 6.2, Tf: 9.8, r1: 15, r2: 0, A: 39.1162, Iy: 3891.6262, Wey: 324.3022, Wpy: 366.6453, iy: 9.97, Iz: 283.6342, Wez: 47.2724, Wpz: 73.9239, iz: 2.69 },
+        { perfil: "IPE 270", H: 270, B: 135, Tw: 6.6, Tf: 10.2, r1: 15, r2: 0, A: 45.945, Iy: 5789.7829, Wey: 428.8728, Wpy: 483.9968, iy: 11.23, Iz: 419.8688, Wez: 62.2028, Wpz: 96.9501, iz: 3.02 },
+        { perfil: "IPE 300", H: 300, B: 150, Tw: 7.1, Tf: 10.7, r1: 15, r2: 0, A: 53.812, Iy: 8356.1092, Wey: 557.0739, Wpy: 628.3559, iy: 12.46, Iz: 603.7784, Wez: 80.5038, Wpz: 125.2188, iz: 3.35 },
+        { perfil: "IPE 330", H: 330, B: 160, Tw: 7.5, Tf: 11.5, r1: 18, r2: 0, A: 62.6062, Iy: 11766.9047, Wey: 713.1457, Wpy: 804.3307, iy: 13.71, Iz: 788.1422, Wez: 98.5178, Wpz: 153.6784, iz: 3.55 },
+        { perfil: "IPE 360", H: 360, B: 170, Tw: 8, Tf: 12.7, r1: 18, r2: 0, A: 72.7292, Iy: 16265.6309, Wey: 903.6462, Wpy: 1019.1469, iy: 14.95, Iz: 1043.452, Wez: 122.7591, Wpz: 191.0993, iz: 3.79 },
+        { perfil: "IPE 400", H: 400, B: 180, Tw: 8.6, Tf: 13.5, r1: 21, r2: 0, A: 84.4636, Iy: 23128.3691, Wey: 1156.4185, Wpy: 1307.1476, iy: 16.55, Iz: 1317.824, Wez: 146.4249, Wpz: 229.0003, iz: 3.95 },
+        { perfil: "IPE 450", H: 450, B: 190, Tw: 9.4, Tf: 14.6, r1: 21, r2: 0, A: 98.8208, Iy: 33742.9418, Wey: 1499.6863, Wpy: 1701.7931, iy: 18.48, Iz: 1675.8612, Wez: 176.4064, Wpz: 276.3804, iz: 4.12 },
+        { perfil: "IPE 500", H: 500, B: 200, Tw: 10.2, Tf: 16, r1: 21, r2: 0, A: 115.5216, Iy: 48198.5349, Wey: 1927.9414, Wpy: 2194.118, iy: 20.43, Iz: 2141.6878, Wez: 214.1688, Wpz: 335.879, iz: 4.31 },
+        { perfil: "IPE 550", H: 550, B: 210, Tw: 11.1, Tf: 17.2, r1: 24, r2: 0, A: 134.416, Iy: 67116.517, Wey: 2440.6006, Wpy: 2787.0056, iy: 22.35, Iz: 2667.5837, Wez: 254.0556, Wpz: 400.5365, iz: 4.45 },
+        { perfil: "IPE 600", H: 600, B: 220, Tw: 12, Tf: 19, r1: 24, r2: 0, A: 155.9844, Iy: 92083.4572, Wey: 3069.4486, Wpy: 3512.3998, iy: 24.3, Iz: 3387.3425, Wez: 307.9402, Wpz: 485.6493, iz: 4.66 }
+    ],
+
+    HEA: [
+        { perfil: "HEA 100", H: 96, B: 100, Tw: 5, Tf: 8, r1: 12, r2: 0, A: 21.2361, Iy: 349.2251, Wey: 72.7552, Wpy: 83.0131, iy: 4.06, Iz: 133.811, Wez: 26.7622, Wpz: 41.1404, iz: 2.51 },
+        { perfil: "HEA 120", H: 114, B: 120, Tw: 5, Tf: 8, r1: 12, r2: 0, A: 25.3361, Iy: 606.1516, Wey: 106.3424, Wpy: 119.4906, iy: 4.89, Iz: 230.8964, Wez: 38.4827, Wpz: 58.8529, iz: 3.02 },
+        { perfil: "HEA 140", H: 133, B: 140, Tw: 5.5, Tf: 8.5, r1: 12, r2: 0, A: 31.4161, Iy: 1033.1295, Wey: 155.3578, Wpy: 173.4951, iy: 5.73, Iz: 389.3213, Wez: 55.6173, Wpz: 84.8485, iz: 3.52 },
+        { perfil: "HEA 160", H: 152, B: 160, Tw: 6, Tf: 9, r1: 15, r2: 0, A: 38.7714, Iy: 1672.9766, Wey: 220.1285, Wpy: 245.1474, iy: 6.57, Iz: 615.5729, Wez: 76.9466, Wpz: 117.6325, iz: 3.98 },
+        { perfil: "HEA 180", H: 171, B: 180, Tw: 6, Tf: 9.5, r1: 15, r2: 0, A: 45.2514, Iy: 2510.2868, Wey: 293.6008, Wpy: 324.8526, iy: 7.45, Iz: 924.6053, Wez: 102.7339, Wpz: 156.4945, iz: 4.52 },
+        { perfil: "HEA 200", H: 190, B: 200, Tw: 6.5, Tf: 10, r1: 18, r2: 0, A: 53.8312, Iy: 3692.1552, Wey: 388.6479, Wpy: 429.4848, iy: 8.28, Iz: 1335.5094, Wez: 133.5509, Wpz: 203.8178, iz: 4.98 },
+        { perfil: "HEA 220", H: 210, B: 220, Tw: 7, Tf: 11, r1: 18, r2: 0, A: 64.3412, Iy: 5409.7012, Wey: 515.2096, Wpy: 568.4574, iy: 9.17, Iz: 1954.5606, Wez: 177.6873, Wpz: 270.5947, iz: 5.51 },
+        { perfil: "HEA 240", H: 230, B: 240, Tw: 7.5, Tf: 12, r1: 21, r2: 0, A: 76.8356, Iy: 7763.1836, Wey: 675.0594, Wpy: 744.6232, iy: 10.05, Iz: 2768.8082, Wez: 230.734, Wpz: 351.6922, iz: 6 },
+        { perfil: "HEA 260", H: 250, B: 260, Tw: 7.5, Tf: 12.5, r1: 24, r2: 0, A: 86.8194, Iy: 10454.9554, Wey: 836.3964, Wpy: 919.771, iy: 10.97, Iz: 3667.5632, Wez: 282.1202, Wpz: 430.1688, iz: 6.5 },
+        { perfil: "HEA 280", H: 270, B: 280, Tw: 8, Tf: 13, r1: 24, r2: 0, A: 97.2644, Iy: 13673.2984, Wey: 1012.8369, Wpy: 1112.2234, iy: 11.86, Iz: 4762.6416, Wez: 340.1887, Wpz: 518.1324, iz: 7 },
+        { perfil: "HEA 300", H: 290, B: 300, Tw: 8.5, Tf: 14, r1: 27, r2: 0, A: 112.5278, Iy: 18263.4979, Wey: 1259.5516, Wpy: 1383.2715, iy: 12.74, Iz: 6309.5591, Wez: 420.6373, Wpz: 641.166, iz: 7.49 },
+        { perfil: "HEA 320", H: 310, B: 300, Tw: 9, Tf: 15.5, r1: 27, r2: 0, A: 124.3678, Iy: 22928.5914, Wey: 1479.264, Wpy: 1628.0894, iy: 13.58, Iz: 6985.2388, Wez: 465.6826, Wpz: 709.7398, iz: 7.49 },
+        { perfil: "HEA 340", H: 330, B: 300, Tw: 9.5, Tf: 16.5, r1: 27, r2: 0, A: 133.4728, Iy: 27693.1063, Wey: 1678.3701, Wpy: 1850.4755, iy: 14.4, Iz: 7435.9993, Wez: 495.7333, Wpz: 755.9475, iz: 7.46 },
+        { perfil: "HEA 360", H: 350, B: 300, Tw: 10, Tf: 17.5, r1: 27, r2: 0, A: 142.7578, Iy: 33089.7897, Wey: 1890.8451, Wpy: 2088.4737, iy: 15.22, Iz: 7886.8435, Wez: 525.7896, Wpz: 802.2779, iz: 7.43 },
+        { perfil: "HEA 400", H: 390, B: 300, Tw: 11, Tf: 19, r1: 27, r2: 0, A: 158.9778, Iy: 45069.396, Wey: 2311.2511, Wpy: 2561.7991, iy: 16.84, Iz: 8563.8287, Wez: 570.9219, Wpz: 872.8638, iz: 7.34 },
+        { perfil: "HEA 450", H: 440, B: 300, Tw: 11.5, Tf: 21, r1: 27, r2: 0, A: 178.0278, Iy: 63721.6334, Wey: 2896.4379, Wpy: 3215.8675, iy: 18.92, Iz: 9465.3334, Wez: 631.0222, Wpz: 965.5311, iz: 7.29 },
+        { perfil: "HEA 500", H: 490, B: 300, Tw: 12, Tf: 23, r1: 27, r2: 0, A: 197.5378, Iy: 86974.7804, Wey: 3549.991, Wpy: 3948.8569, iy: 20.98, Iz: 10367.0552, Wez: 691.137, Wpz: 1058.5127, iz: 7.24 },
+        { perfil: "HEA 550", H: 540, B: 300, Tw: 12.5, Tf: 24, r1: 27, r2: 0, A: 211.7578, Iy: 111932.2216, Wey: 4145.6378, Wpy: 4621.8176, iy: 22.99, Iz: 10819.0498, Wez: 721.27, Wpz: 1106.9039, iz: 7.15 },
+        { perfil: "HEA 600", H: 590, B: 300, Tw: 13, Tf: 25, r1: 27, r2: 0, A: 226.4578, Iy: 141208.1109, Wey: 4786.7156, Wpy: 5350.3863, iy: 24.97, Iz: 11271.3167, Wez: 751.4211, Wpz: 1155.6566, iz: 7.05 }
+    ],
+
+    HEB: [
+        { perfil: "HEB 100", H: 100, B: 100, Tw: 6, Tf: 10, r1: 12, r2: 0, A: 26.0361, Iy: 449.5451, Wey: 89.909, Wpy: 104.2131, iy: 4.16, Iz: 167.2721, Wez: 33.4544, Wpz: 51.4222, iz: 2.53 },
+        { perfil: "HEB 120", H: 120, B: 120, Tw: 6.5, Tf: 11, r1: 12, r2: 0, A: 34.0061, Iy: 864.3725, Wey: 144.0621, Wpy: 165.2121, iy: 5.04, Iz: 317.5216, Wez: 52.9203, Wpz: 80.9682, iz: 3.06 },
+        { perfil: "HEB 140", H: 140, B: 140, Tw: 7, Tf: 12, r1: 12, r2: 0, A: 42.9561, Iy: 1509.2309, Wey: 215.6044, Wpy: 245.4261, iy: 5.93, Iz: 549.6663, Wez: 78.5238, Wpz: 119.785, iz: 3.58 },
+        { perfil: "HEB 160", H: 160, B: 160, Tw: 8, Tf: 13, r1: 15, r2: 0, A: 54.2514, Iy: 2492.001, Wey: 311.5001, Wpy: 353.9654, iy: 6.78, Iz: 889.2347, Wez: 111.1543, Wpz: 169.9637, iz: 4.05 },
+        { perfil: "HEB 180", H: 180, B: 180, Tw: 8.5, Tf: 14, r1: 15, r2: 0, A: 65.2514, Iy: 3831.133, Wey: 425.6814, Wpy: 481.4476, iy: 7.66, Iz: 1362.8464, Wez: 151.4274, Wpz: 231.0135, iz: 4.57 },
+        { perfil: "HEB 200", H: 200, B: 200, Tw: 9, Tf: 15, r1: 18, r2: 0, A: 78.0812, Iy: 5696.1761, Wey: 569.6176, Wpy: 642.5473, iy: 8.54, Iz: 2003.3688, Wez: 200.3369, Wpz: 305.8123, iz: 5.07 },
+        { perfil: "HEB 220", H: 220, B: 220, Tw: 9.5, Tf: 16, r1: 18, r2: 0, A: 91.0412, Iy: 8090.9652, Wey: 735.5423, Wpy: 827.0474, iy: 9.43, Iz: 2843.2661, Wez: 258.4787, Wpz: 393.8811, iz: 5.59 },
+        { perfil: "HEB 240", H: 240, B: 240, Tw: 10, Tf: 17, r1: 21, r2: 0, A: 105.9856, Iy: 11259.3047, Wey: 938.2754, Wpy: 1053.1457, iy: 10.31, Iz: 3922.6587, Wez: 326.8882, Wpz: 498.4185, iz: 6.08 },
+        { perfil: "HEB 260", H: 260, B: 260, Tw: 10, Tf: 17.5, r1: 24, r2: 0, A: 118.4444, Iy: 14919.4268, Wey: 1147.6482, Wpy: 1282.9117, iy: 11.22, Iz: 5134.5173, Wez: 394.9629, Wpz: 602.2478, iz: 6.58 },
+        { perfil: "HEB 280", H: 280, B: 280, Tw: 10.5, Tf: 18, r1: 24, r2: 0, A: 131.3644, Iy: 19270.2731, Wey: 1376.4481, Wpy: 1534.4334, iy: 12.11, Iz: 6594.5221, Wez: 471.0373, Wpz: 717.5717, iz: 7.09 },
+        { perfil: "HEB 300", H: 300, B: 300, Tw: 11, Tf: 19, r1: 27, r2: 0, A: 149.0778, Iy: 25165.6797, Wey: 1677.712, Wpy: 1868.674, iy: 12.99, Iz: 8562.8304, Wez: 570.8554, Wpz: 870.1413, iz: 7.58 },
+        { perfil: "HEB 320", H: 320, B: 300, Tw: 11.5, Tf: 20.5, r1: 27, r2: 0, A: 161.3428, Iy: 30823.5422, Wey: 1926.4714, Wpy: 2149.24, iy: 13.82, Iz: 9238.8252, Wez: 615.9217, Wpz: 939.0967, iz: 7.57 },
+        { perfil: "HEB 340", H: 340, B: 300, Tw: 12, Tf: 21.5, r1: 27, r2: 0, A: 170.8978, Iy: 36656.3995, Wey: 2156.2588, Wpy: 2408.1061, iy: 14.65, Iz: 9689.9384, Wez: 645.9959, Wpz: 985.7207, iz: 7.53 },
+        { perfil: "HEB 360", H: 360, B: 300, Tw: 12.5, Tf: 22.5, r1: 27, r2: 0, A: 180.6328, Iy: 43193.4537, Wey: 2399.6363, Wpy: 2682.9893, iy: 15.46, Iz: 10141.1689, Wez: 676.0779, Wpz: 1032.4898, iz: 7.49 },
+        { perfil: "HEB 400", H: 400, B: 300, Tw: 13.5, Tf: 24, r1: 27, r2: 0, A: 197.7778, Iy: 57680.5254, Wey: 2884.0263, Wpy: 3231.7391, iy: 17.08, Iz: 10819.0433, Wez: 721.2696, Wpz: 1104.036, iz: 7.4 },
+        { perfil: "HEB 450", H: 450, B: 300, Tw: 14, Tf: 26, r1: 27, r2: 0, A: 217.9778, Iy: 79887.5665, Wey: 3550.5585, Wpy: 3982.37, iy: 19.14, Iz: 11721.3309, Wez: 781.4221, Wpz: 1197.6565, iz: 7.33 },
+        { perfil: "HEB 500", H: 500, B: 300, Tw: 14.5, Tf: 28, r1: 27, r2: 0, A: 238.6378, Iy: 107175.7884, Wey: 4287.0315, Wpy: 4814.5669, iy: 21.19, Iz: 12623.9215, Wez: 841.5948, Wpz: 1291.6487, iz: 7.27 },
+        { perfil: "HEB 550", H: 550, B: 300, Tw: 15, Tf: 29, r1: 27, r2: 0, A: 254.0578, Iy: 136690.8776, Wey: 4970.5774, Wpy: 5590.6076, iy: 23.2, Iz: 13076.8986, Wez: 871.7932, Wpz: 1341.1424, iz: 7.17 },
+        { perfil: "HEB 600", H: 600, B: 300, Tw: 15.5, Tf: 30, r1: 27, r2: 0, A: 269.9578, Iy: 171041.1109, Wey: 5701.3704, Wpy: 6425.1363, iy: 25.17, Iz: 13530.2458, Wez: 902.0164, Wpz: 1391.0576, iz: 7.08 }
+    ],
+
+    HEM: [
+        { perfil: "HEM 100", H: 120, B: 106, Tw: 12, Tf: 20, r1: 12, r2: 0, A: 53.2361, Iy: 1142.6118, Wey: 190.4353, Wpy: 235.8131, iy: 4.63, Iz: 399.1513, Wez: 75.3116, Wpz: 116.313, iz: 2.74 },
+        { perfil: "HEM 120", H: 140, B: 126, Tw: 12.5, Tf: 21, r1: 12, r2: 0, A: 66.4061, Iy: 2017.5725, Wey: 288.2246, Wpy: 350.6121, iy: 5.51, Iz: 702.7751, Wez: 111.5516, Wpz: 171.63, iz: 3.25 },
+        { perfil: "HEM 140", H: 160, B: 146, Tw: 13, Tf: 22, r1: 12, r2: 0, A: 80.5561, Iy: 3291.3642, Wey: 411.4205, Wpy: 493.8261, iy: 6.39, Iz: 1144.3447, Wez: 156.7595, Wpz: 240.5118, iz: 3.77 },
+        { perfil: "HEM 160", H: 180, B: 166, Tw: 14, Tf: 23, r1: 15, r2: 0, A: 97.0514, Iy: 5098.2677, Wey: 566.4742, Wpy: 674.5654, iy: 7.25, Iz: 1758.7662, Wez: 211.8995, Wpz: 325.4591, iz: 4.26 },
+        { perfil: "HEM 180", H: 200, B: 186, Tw: 14.5, Tf: 24, r1: 15, r2: 0, A: 113.2514, Iy: 7483.133, Wey: 748.3133, Wpy: 883.4476, iy: 8.13, Iz: 2580.1271, Wez: 277.433, Wpz: 425.1889, iz: 4.77 },
+        { perfil: "HEM 200", H: 220, B: 206, Tw: 15, Tf: 25, r1: 18, r2: 0, A: 131.2812, Iy: 10641.9094, Wey: 967.4463, Wpy: 1135.1473, iy: 9, Iz: 3651.2128, Wez: 354.4867, Wpz: 543.2167, iz: 5.27 },
+        { perfil: "HEM 220", H: 240, B: 226, Tw: 15.5, Tf: 26, r1: 18, r2: 0, A: 149.4412, Iy: 14604.8319, Wey: 1217.0693, Wpy: 1419.4474, iy: 9.89, Iz: 5012.0472, Wez: 443.544, Wpz: 678.5534, iz: 5.79 },
+        { perfil: "HEM 240", H: 270, B: 248, Tw: 18, Tf: 32, r1: 21, r2: 0, A: 199.5856, Iy: 24289.5047, Wey: 1799.2226, Wpy: 2116.9457, iy: 11.03, Iz: 8152.6232, Wez: 657.4696, Wpz: 1005.9327, iz: 6.39 },
+        { perfil: "HEM 260", H: 290, B: 268, Tw: 18, Tf: 32.5, r1: 24, r2: 0, A: 219.6444, Iy: 31306.8601, Wey: 2159.0938, Wpy: 2523.6117, iy: 11.94, Iz: 10448.584, Wez: 779.7451, Wpz: 1192.4656, iz: 6.9 },
+        { perfil: "HEM 280", H: 310, B: 288, Tw: 18.5, Tf: 33, r1: 24, r2: 0, A: 240.1644, Iy: 39547.3397, Wey: 2551.4413, Wpy: 2965.6334, iy: 12.83, Iz: 13162.7604, Wez: 914.0806, Wpz: 1396.6775, iz: 7.4 },
+        { perfil: "HEM 300", H: 340, B: 310, Tw: 21, Tf: 39, r1: 27, r2: 0, A: 303.0778, Iy: 59201.013, Wey: 3482.4125, Wpy: 4077.674, iy: 13.98, Iz: 19403.0745, Wez: 1251.8113, Wpz: 1913.1802, iz: 8 },
+        { perfil: "HEM 320", H: 359, B: 309, Tw: 21, Tf: 40, r1: 27, r2: 0, A: 312.0478, Iy: 68134.8508, Wey: 3795.8134, Wpy: 4435.0274, iy: 14.78, Iz: 19709.3225, Wez: 1275.6843, Wpz: 1950.7245, iz: 7.95 },
+        { perfil: "HEM 340", H: 377, B: 309, Tw: 21, Tf: 40, r1: 27, r2: 0, A: 315.8278, Iy: 76371.6794, Wey: 4051.548, Wpy: 4717.5714, iy: 15.55, Iz: 19710.7117, Wez: 1275.7742, Wpz: 1952.709, iz: 7.9 },
+        { perfil: "HEM 360", H: 395, B: 308, Tw: 21, Tf: 40, r1: 27, r2: 0, A: 318.8078, Iy: 84867.0324, Wey: 4297.0649, Wpy: 4989.3174, iy: 16.32, Iz: 19521.7561, Wez: 1267.6465, Wpz: 1942.3535, iz: 7.83 },
+        { perfil: "HEM 400", H: 432, B: 307, Tw: 21, Tf: 40, r1: 27, r2: 0, A: 325.7778, Iy: 104119.096, Wey: 4820.3285, Wpy: 5570.6191, iy: 17.88, Iz: 19335.499, Wez: 1259.6416, Wpz: 1934.1327, iz: 7.7 },
+        { perfil: "HEM 450", H: 478, B: 307, Tw: 21, Tf: 40, r1: 27, r2: 0, A: 335.4378, Iy: 131484.3421, Wey: 5501.4369, Wpy: 6331.017, iy: 19.8, Iz: 19339.049, Wez: 1259.8729, Wpz: 1939.2042, iz: 7.59 },
+        { perfil: "HEM 500", H: 524, B: 306, Tw: 21, Tf: 40, r1: 27, r2: 0, A: 344.2978, Iy: 161928.9412, Wey: 6180.4939, Wpy: 7094.2729, iy: 21.69, Iz: 19154.7144, Wez: 1251.9421, Wpz: 1932.0157, iz: 7.46 },
+        { perfil: "HEM 550", H: 572, B: 306, Tw: 21, Tf: 40, r1: 27, r2: 0, A: 354.3778, Iy: 197983.96, Wey: 6922.5161, Wpy: 7932.6836, iy: 23.64, Iz: 19158.4188, Wez: 1252.1842, Wpz: 1937.3077, iz: 7.35 },
+        { perfil: "HEM 600", H: 620, B: 305, Tw: 21, Tf: 40, r1: 27, r2: 0, A: 363.6578, Iy: 237447.5442, Wey: 7659.5982, Wpy: 8772.0863, iy: 25.55, Iz: 18975.4625, Wez: 1244.2926, Wpz: 1930.3797, iz: 7.22 }
+    ],
+
+    UPN: [
+        { perfil: "UPN 80", H: 80, B: 45, Tw: 6, Tf: 8, r1: 8, r2: 4, A: 11, Iy: 106, Wey: 26.5, Wpy: 31.8, iy: 3.1, Iz: 19.4, Wez: 6.36, Wpz: 12.1, iz: 1.33, xcdg: 1.45 },
+        { perfil: "UPN 100", H: 100, B: 50, Tw: 6, Tf: 8.5, r1: 8.5, r2: 4.5, A: 13.5, Iy: 206, Wey: 41.2, Wpy: 49, iy: 3.91, Iz: 29.3, Wez: 8.49, Wpz: 16.2, iz: 1.47, xcdg: 1.55 },
+        { perfil: "UPN 120", H: 120, B: 55, Tw: 7, Tf: 9, r1: 9, r2: 4.5, A: 17, Iy: 364, Wey: 60.7, Wpy: 72.6, iy: 4.62, Iz: 43.2, Wez: 11.1, Wpz: 21.2, iz: 1.59, xcdg: 1.6 },
+        { perfil: "UPN 140", H: 140, B: 60, Tw: 7, Tf: 10, r1: 10, r2: 5, A: 20.4, Iy: 605, Wey: 86.4, Wpy: 102.8, iy: 5.45, Iz: 62.7, Wez: 14.8, Wpz: 28.3, iz: 1.75, xcdg: 1.75 },
+        { perfil: "UPN 160", H: 160, B: 65, Tw: 7.5, Tf: 10.5, r1: 10.5, r2: 5.5, A: 24, Iy: 925, Wey: 116, Wpy: 137.6, iy: 6.21, Iz: 85.3, Wez: 18.3, Wpz: 35.2, iz: 1.89, xcdg: 1.84 },
+        { perfil: "UPN 180", H: 180, B: 70, Tw: 8, Tf: 11, r1: 11, r2: 5.5, A: 28, Iy: 1350, Wey: 150, Wpy: 179.2, iy: 6.95, Iz: 114, Wez: 22.4, Wpz: 42.9, iz: 2.02, xcdg: 1.92 },
+        { perfil: "UPN 200", H: 200, B: 75, Tw: 8.5, Tf: 11.5, r1: 11.5, r2: 6, A: 32.2, Iy: 1910, Wey: 191, Wpy: 228, iy: 7.7, Iz: 148, Wez: 27, Wpz: 51.8, iz: 2.14, xcdg: 2.01 },
+        { perfil: "UPN 220", H: 220, B: 80, Tw: 9, Tf: 12.5, r1: 12.5, r2: 6.5, A: 37.4, Iy: 2690, Wey: 245, Wpy: 292, iy: 8.48, Iz: 197, Wez: 33.6, Wpz: 64.1, iz: 2.3, xcdg: 2.14 },
+        { perfil: "UPN 240", H: 240, B: 85, Tw: 9.5, Tf: 13, r1: 13, r2: 6.5, A: 42.3, Iy: 3600, Wey: 300, Wpy: 358, iy: 9.22, Iz: 248, Wez: 39.6, Wpz: 75.7, iz: 2.42, xcdg: 2.23 },
+        { perfil: "UPN 260", H: 260, B: 90, Tw: 10, Tf: 14, r1: 14, r2: 7, A: 48.3, Iy: 4820, Wey: 371, Wpy: 442, iy: 9.99, Iz: 317, Wez: 47.7, Wpz: 91.6, iz: 2.56, xcdg: 2.36 },
+        { perfil: "UPN 280", H: 280, B: 95, Tw: 10, Tf: 15, r1: 15, r2: 7.5, A: 53.3, Iy: 6280, Wey: 448, Wpy: 532, iy: 10.9, Iz: 399, Wez: 57.2, Wpz: 109, iz: 2.74, xcdg: 2.53 },
+        { perfil: "UPN 300", H: 300, B: 100, Tw: 10, Tf: 16, r1: 16, r2: 8, A: 58.8, Iy: 8030, Wey: 535, Wpy: 632, iy: 11.7, Iz: 495, Wez: 67.8, Wpz: 130, iz: 2.9, xcdg: 2.7 },
+        { perfil: "UPN 320", H: 320, B: 100, Tw: 14, Tf: 17.5, r1: 17.5, r2: 8.75, A: 75.8, Iy: 10870, Wey: 679, Wpy: 826, iy: 12.1, Iz: 597, Wez: 80.6, Wpz: 152, iz: 2.81, xcdg: 2.6 },
+        { perfil: "UPN 350", H: 350, B: 100, Tw: 14, Tf: 16, r1: 16, r2: 8, A: 77.3, Iy: 12840, Wey: 734, Wpy: 918, iy: 12.9, Iz: 570, Wez: 75, Wpz: 143, iz: 2.72, xcdg: 2.4 },
+        { perfil: "UPN 380", H: 380, B: 102, Tw: 13.5, Tf: 16, r1: 16, r2: 8, A: 80.4, Iy: 15760, Wey: 829, Wpy: 1014, iy: 14, Iz: 615, Wez: 78.7, Wpz: 148, iz: 2.77, xcdg: 2.38 },
+        { perfil: "UPN 400", H: 400, B: 110, Tw: 14, Tf: 18, r1: 18, r2: 9, A: 91.5, Iy: 20350, Wey: 1020, Wpy: 1236, iy: 14.9, Iz: 846, Wez: 102, Wpz: 190, iz: 3.04, xcdg: 2.65 }
+    ],
+};
+</script>
+  <script>
+// ===================================================================
+// Calculo de las caracteristicas geometricas de la seccion compuesta
+// Coordenadas en mm: x horizontal (0 = eje de simetria), y hacia abajo (0 = borde superior)
+// ===================================================================
+const DENSIDAD_ACERO = 7850;     // kg/m3
+const PEND_IPN = 0.14;           // pendiente de las alas de los IPN
+const N_ARCO = 24;               // tramos rectos con que se aproxima cada acuerdo
+
+// Pendiente de las alas de los UPN: 8 % hasta el 300 y 5 % en los mayores
+function pendienteUPN(H) { return H <= 300 ? 0.08 : 0.05; }
+
+// Redondea con radio r el vertice V, situado entre los puntos A y B
+function acuerdo(A, V, B, r) {
+   if (!r) return [V];
+   const u = [A[0] - V[0], A[1] - V[1]], w = [B[0] - V[0], B[1] - V[1]];
+   const lu = Math.hypot(...u), lw = Math.hypot(...w);
+   u[0] /= lu; u[1] /= lu; w[0] /= lw; w[1] /= lw;
+   const ang = Math.acos(u[0] * w[0] + u[1] * w[1]);
+   const d = r / Math.tan(ang / 2);
+   const bis = [u[0] + w[0], u[1] + w[1]], lb = Math.hypot(...bis);
+   const dc = r / Math.sin(ang / 2);
+   const C = [V[0] + bis[0] / lb * dc, V[1] + bis[1] / lb * dc];
+   const a1 = Math.atan2(V[1] + u[1] * d - C[1], V[0] + u[0] * d - C[0]);
+   let da = Math.atan2(V[1] + w[1] * d - C[1], V[0] + w[0] * d - C[0]) - a1;
+   if (da > Math.PI) da -= 2 * Math.PI;
+   if (da < -Math.PI) da += 2 * Math.PI;
+   const pts = [];
+   for (let i = 0; i <= N_ARCO; i++) {
+      const a = a1 + da * i / N_ARCO;
+      pts.push([C[0] + r * Math.cos(a), C[1] + r * Math.sin(a)]);
+   }
+   return pts;
+}
+
+// Contorno del ala superior derecha: de la punta (arriba) al alma.
+// xa = cara del alma, xp = punta del ala, xm = punto donde se mide tf
+function alaDerecha(xa, xp, xm, p, pend, r2) {
+   const t = x => p.Tf - pend * (x - xm);
+   const punta = [xp, t(xp)], raiz = [xa, t(xa)];
+   return [[xp, 0],
+      ...acuerdo([xp, 0], punta, raiz, r2),
+      ...acuerdo(punta, raiz, [xa, p.H / 2], p.r1)];
+}
+
+const espejoY = (pts, H) => pts.map(([x, y]) => [x, H - y]).reverse();
+const espejoX = pts => pts.map(([x, y]) => [-x, y]).reverse();
+
+// Contorno real del perfil, con acuerdos y pendientes. Borde superior en y = 0.
+// Los perfiles en I van centrados en x = 0; en los UPN, x = 0 es la cara exterior del alma y las alas van hacia +x
+function contornoPerfil(serie, p) {
+   if (serie === "UPN") {
+      const xm = p.H <= 300 ? p.B / 2 : p.Tw + (p.B - p.Tw) / 2;
+      const ala = alaDerecha(p.Tw, p.B, xm, p, pendienteUPN(p.H), p.r2);
+      return [[0, 0], ...ala, ...espejoY(ala, p.H), [0, p.H]];
+   }
+   const esIPN = serie === "IPN";
+   const ala = alaDerecha(p.Tw / 2, p.B / 2, p.B / 4, p, esIPN ? PEND_IPN : 0, esIPN ? p.r2 : 0);
+   const der = [...ala, ...espejoY(ala, p.H)];
+   return [...der, ...espejoX(der)];
+}
+
+const rectangulo = (xc, y, b, h) => [[xc - b / 2, y], [xc + b / 2, y], [xc + b / 2, y + h], [xc - b / 2, y + h]];
+const desplaza = (pts, dx, dy) => pts.map(([x, y]) => [x + dx, y + dy]);
+
+// Parte del poligono con coordenada k (0 = x, 1 = y) menor o igual que lim
+function recorta(pts, k, lim) {
+   const sal = [];
+   for (let i = 0; i < pts.length; i++) {
+      const P = pts[i], Q = pts[(i + 1) % pts.length];
+      const dp = P[k] <= lim, dq = Q[k] <= lim;
+      if (dp) sal.push(P);
+      if (dp !== dq) {
+         const s = (lim - P[k]) / (Q[k] - P[k]);
+         sal.push([P[0] + s * (Q[0] - P[0]), P[1] + s * (Q[1] - P[1])]);
+      }
+   }
+   return sal;
+}
+
+// Area y momentos estaticos de un poligono: [A, integral de x, integral de y]
+function areaMomentos(pts) {
+   let A = 0, Sx = 0, Sy = 0;
+   for (let i = 0; i < pts.length; i++) {
+      const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length];
+      const c = x1 * y2 - x2 * y1;
+      A += c / 2; Sx += (x1 + x2) * c / 6; Sy += (y1 + y2) * c / 6;
+   }
+   return A < 0 ? [-A, -Sx, -Sy] : [A, Sx, Sy];
+}
+
+// Integral de |coordenada k - lim| dA
+function momentoAbs(piezas, k, lim) {
+   let W = 0;
+   for (const pz of piezas) {
+      const T = areaMomentos(pz.pts), R = areaMomentos(recorta(pz.pts, k, lim));
+      W += (T[k + 1] - lim * T[0]) - 2 * (R[k + 1] - lim * R[0]);
+   }
+   return W;
+}
+
+function chapa(zona, nombre, xc, y, b, h) {
+   return { zona, nombre, pts: rectangulo(xc, y, b, h), xc, yc: y + h / 2, A: b * h, Iy: b * h ** 3 / 12, Iz: h * b ** 3 / 12, y0: y, y1: y + h, ancho: Math.abs(xc) + b / 2 };
+}
+
+// d = { sup: [interior, exterior], inf: [interior, exterior], alma }   (cada chapa: { b, t })
+// alma = { tipo: "chapa", n, h, t, luz }  o  { tipo: "perfil", n, serie, p, luz, disp: "cajon" | "espalda" }
+function calculaSeccion(d) {
+   const piezas = [], a = d.alma, hAlma = a.tipo === "chapa" ? a.h : a.p.H;
+   let y = 0;
+
+   // Ala superior, de fuera hacia dentro
+   for (const c of [...d.sup].reverse()) { piezas.push(chapa("ala", "sup", 0, y, c.b, c.t)); y += c.t; }
+
+   // Alma
+   const y0 = y;
+   const lados = a.n === 1 ? [0] : [-1, 1];
+   for (const s of lados) {
+      if (a.tipo === "chapa") {
+         piezas.push(chapa("alma", "alma", s * (a.luz + a.t) / 2, y0, a.t, a.h));
+      } else {
+         const p = a.p;
+         let pts = contornoPerfil(a.serie, p), xc = 0;
+         if (a.serie === "UPN") {
+            const cajon = a.disp === "cajon";
+            const dorso = a.luz / 2 + (cajon ? p.B : 0);            // distancia del eje a la cara exterior del alma
+            xc = s * (cajon ? dorso - p.xcdg * 10 : dorso + p.xcdg * 10);
+            if ((s > 0) === cajon) pts = espejoX(pts);              // alas hacia la izquierda
+            pts = desplaza(pts, s * dorso, y0);
+         } else {
+            xc = s * (a.luz + p.B) / 2;
+            pts = desplaza(pts, xc, y0);
+         }
+         piezas.push({ zona: "alma", nombre: "alma", pts, xc, yc: y0 + p.H / 2, A: p.A * 100, Iy: p.Iy * 1e4, Iz: p.Iz * 1e4, y0, y1: y0 + p.H, ancho: a.n === 1 ? p.B / 2 : a.luz / 2 + p.B });
+      }
+   }
+   y += hAlma;
+
+   // Ala inferior, de dentro hacia fuera
+   for (const c of d.inf) { piezas.push(chapa("ala", "inf", 0, y, c.b, c.t)); y += c.t; }
+
+   const H = y, B = 2 * Math.max(...piezas.map(p => p.ancho));
+
+   // Caracteristicas elasticas (Steiner)
+   let A = 0, S = 0;
+   for (const p of piezas) { A += p.A; S += p.A * p.yc; }
+   const zs = S / A, zi = H - zs;
+   let Iy = 0, Iz = 0;
+   for (const p of piezas) { Iy += p.Iy + p.A * (p.yc - zs) ** 2; Iz += p.Iz + p.A * p.xc ** 2; }
+
+   // Fibra neutra plastica: deja la mitad del area a cada lado (biseccion sobre el contorno real)
+   const areaHasta = v => piezas.reduce((t, p) => t + areaMomentos(recorta(p.pts, 1, v))[0], 0);
+   const mitad = areaHasta(H) / 2;
+   let v1 = 0, v2 = H;
+   for (let i = 0; i < 60; i++) { const v = (v1 + v2) / 2; if (areaHasta(v) < mitad) v1 = v; else v2 = v; }
+   const zpl = (v1 + v2) / 2;
+
+   // Dos almas separadas sin ninguna chapa que toque a las dos
+   const une = c => c.length > 0 && c[0].b > a.luz;
+   const sinUnir = a.n === 2 && a.luz > 0 && !une(d.sup) && !une(d.inf);
+
+   return {
+      piezas, sinUnir, yAlma: y0, hAlma, H, B,                     // mm
+      zs: zs / 10, zi: zi / 10, zpl: zpl / 10,                     // cm
+      A: A / 100, P: A * 1e-6 * DENSIDAD_ACERO,                    // cm2, kg/m
+      Iy: Iy / 1e4, Wys: Iy / zs / 1e3, Wyi: Iy / zi / 1e3, Wpy: momentoAbs(piezas, 1, zpl) / 1e3, iy: Math.sqrt(Iy / A) / 10,
+      Iz: Iz / 1e4, Wz: Iz / (B / 2) / 1e3, Wpz: momentoAbs(piezas, 0, 0) / 1e3, iz: Math.sqrt(Iz / A) / 10
+   };
+}
+</script>
+  <script>
+// ===================================================================
+// Dibujo a escala de la seccion
+// ===================================================================
+const COLOR_ALMA = "#021d6d";
+const COLOR_ALA = "#720a61";
+const COLOR_PLAST = "#bc0b0b";
+const COLOR_COTA = "#222";
+const LETRA = "px Arial, sans-serif";
+
+function linea(ctx, x1, y1, x2, y2, color, grosor = 1, trazos = []) {
+   ctx.beginPath();
+   ctx.strokeStyle = color; ctx.lineWidth = grosor; ctx.setLineDash(trazos);
+   ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+   ctx.setLineDash([]);
+}
+
+// Rotulo con subindice opcional, centrado en (x, y) sobre fondo blanco
+function rotulo(ctx, x, y, txt, sub, valor, color = COLOR_COTA) {
+   const f1 = 12 + LETRA, f2 = 9 + LETRA;
+   ctx.textBaseline = "middle"; ctx.textAlign = "left";
+   ctx.font = f1; const a = ctx.measureText(txt).width, c = ctx.measureText(valor).width;
+   ctx.font = f2; const b = sub ? ctx.measureText(sub).width : 0;
+   let x0 = x - (a + b + c) / 2;
+   ctx.fillStyle = "#fff"; ctx.fillRect(x0 - 3, y - 8, a + b + c + 6, 16);
+   ctx.fillStyle = color;
+   ctx.font = f1; ctx.fillText(txt, x0, y); x0 += a;
+   if (sub) { ctx.font = f2; ctx.fillText(sub, x0, y + 4); x0 += b; }
+   ctx.font = f1; ctx.fillText(valor, x0, y);
+}
+
+// Extremo de cota: linea de referencia fina y trazo a 45 grados
+function tick(ctx, x, y, vertical, color) {
+   if (vertical) linea(ctx, x - 6, y, x + 6, y, color, 0.6); else linea(ctx, x, y - 6, x, y + 6, color, 0.6);
+   linea(ctx, x - 4.5, y + 4.5, x + 4.5, y - 4.5, color, 1.8);
+}
+
+function cotaV(ctx, x, y1, y2, txt, sub, valor, color) {
+   linea(ctx, x, y1, x, y2, color || COLOR_COTA);
+   for (const y of [y1, y2]) tick(ctx, x, y, true, color || COLOR_COTA);
+   rotulo(ctx, x, (y1 + y2) / 2, txt, sub, valor, color);
+}
+
+function cotaH(ctx, x1, x2, y, valor, yTxt) {
+   linea(ctx, x1, y, x2, y, COLOR_COTA);
+   for (const x of [x1, x2]) tick(ctx, x, y, false, COLOR_COTA);
+   rotulo(ctx, (x1 + x2) / 2, yTxt === undefined ? y : yTxt, "", "", valor);
+}
+
+function dibujaSeccion(canvas, s, luz, dosAlmas) {
+   const W = canvas.clientWidth, Hc = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
+   if (!W || !Hc) return;
+   canvas.width = Math.round(W * dpr); canvas.height = Math.round(Hc * dpr);
+   const ctx = canvas.getContext("2d");
+   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+   ctx.clearRect(0, 0, W, Hc);
+   if (!s) return;
+
+   const mI = 95, mD = 185, mS = 26, mF = 34;                        // margenes para cotas (px)
+   const e = Math.min((W - mI - mD) / s.B, (Hc - mS - mF) / s.H);    // escala px/mm
+   const ox = mI + (W - mI - mD) / 2, oy = mS + (Hc - mS - mF - s.H * e) / 2;
+   const X = x => ox + x * e, Y = y => oy + y * e;
+   const izq = X(-s.B / 2), der = X(s.B / 2), arr = Y(0), aba = Y(s.H);
+
+   // Piezas
+   for (const p of s.piezas) {
+      const col = p.zona === "alma" ? COLOR_ALMA : COLOR_ALA;
+      ctx.beginPath();
+      p.pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)));
+      ctx.closePath();
+      ctx.fillStyle = col + "60"; ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.lineJoin = "round"; ctx.stroke();
+   }
+
+   // Ejes, centro de gravedad y fibra neutra plastica
+   const yg = Y(s.zs * 10), yp = Y(s.zpl * 10);
+   linea(ctx, izq - 22, yp, der + 135, yp, COLOR_PLAST, 1.3, [2, 3]);
+   linea(ctx, izq - 22, yg, der + 40, yg, "#000", 1, [8, 4]);
+   linea(ctx, ox, arr - 14, ox, aba + 8, "#000", 1, [8, 4]);
+   ctx.fillStyle = "#000"; ctx.font = "italic 13" + LETRA; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+   ctx.fillText("y", izq - 30, yg); ctx.fillText("z", ox, arr - 19);
+   ctx.beginPath(); ctx.arc(ox, yg, 4.5, 0, 2 * Math.PI); ctx.fill();
+
+   // Cotas
+   const g = "#bbb";
+   linea(ctx, izq - 60, arr, X(0), arr, g, 0.7, [3, 3]); linea(ctx, izq - 60, aba, X(0), aba, g, 0.7, [3, 3]);
+   linea(ctx, X(0), arr, der + 135, arr, g, 0.7, [3, 3]); linea(ctx, X(0), aba, der + 50, aba, g, 0.7, [3, 3]);
+   cotaV(ctx, izq - 56, arr, aba, "", "", fmtMm(s.H));
+   cotaV(ctx, der + 40, arr, yg, "z", "s", " = " + s.zs.toFixed(2));
+   cotaV(ctx, der + 40, yg, aba, "z", "i", " = " + s.zi.toFixed(2));
+   cotaV(ctx, der + 126, arr, yp, "z", "pl", " = " + s.zpl.toFixed(2), COLOR_PLAST);
+   cotaH(ctx, izq, der, aba + 20, fmtMm(s.B));
+
+   if (dosAlmas && luz > 0) {
+      const f = (s.zs * 10 - s.yAlma) / s.hAlma > 0.5 ? 0.22 : 0.78; // lejos del centro de gravedad
+      const yl = Y(s.yAlma + s.hAlma * f), x1 = X(-luz / 2), x2 = X(luz / 2);
+      const yb = f < 0.5 ? Y(s.yAlma) : Y(s.yAlma + s.hAlma);
+      linea(ctx, x1, yb, x1, yl, "#888", 0.8, [3, 3]); linea(ctx, x2, yb, x2, yl, "#888", 0.8, [3, 3]);
+      cotaH(ctx, x1, x2, yl, fmtMm(luz), x2 - x1 < 46 ? yl + 13 : yl);
+   }
+}
+
+function fmtMm(v) { return String(Math.round(v * 100) / 100); }
+</script>
+  <script>
+// ===================================================================
+// Entrada de datos y resultados
+// ===================================================================
+const $ = id => document.getElementById(id);
+const radio = n => document.querySelector(`input[name="${n}"]:checked`).value;
+const SERIES = ["IPN", "IPE", "HEA", "HEB", "HEM"];
+let ultima = null;                // ultima seccion valida, para redibujar al cambiar el tamano de la ventana
+
+// Lee un numero; si no es valido o no llega al minimo de la casilla (atributo min), marca la casilla en rojo y lo anota en errores
+function lee(id, nombre, errores) {
+   const v = parseFloat($(id).value), min = +$(id).min, mal = !(v >= min);
+   $(id).classList.toggle("no-valido", mal);
+   if (mal) errores.push(nombre + (min > 1 ? `, mínimo ${min} mm` : ""));
+   return v;
+}
+
+function rellenaSeries() {
+   const sel = $("serie"), previa = sel.value || "IPE";
+   const lista = radio("almaN") === "2" ? [...SERIES, "UPN"] : SERIES;
+   if (sel.options.length !== lista.length) {
+      sel.innerHTML = lista.map(s => `<option>${s}</option>`).join("");
+      sel.value = lista.includes(previa) ? previa : "IPE";
+   }
+   if ($("perfil").dataset.serie !== sel.value) rellenaPerfiles();
+}
+
+function rellenaPerfiles() {
+   const sel = $("perfil"), num = (sel.value || "300").replace(/\D/g, "");
+   const lista = perfiles[$("serie").value];
+   sel.dataset.serie = $("serie").value;
+   sel.innerHTML = lista.map(p => `<option>${p.perfil}</option>`).join("");
+   const igual = lista.find(p => p.perfil.replace(/\D/g, "") === num);   // conserva el tamano al cambiar de serie
+   if (igual) sel.value = igual.perfil;
+}
+
+// Activa y rotula las casillas de un ala segun el numero de chapas
+function preparaAla(z, bloqueada) {
+   const n = +radio(z + "N");
+   $(z + "IntRot").textContent = n === 2 ? "Chapa interior" : "Chapa";
+   for (const [k, min] of [["Int", 1], ["Ext", 2]]) {
+      $(z + k).classList.toggle("inactiva", n < min);
+      for (const m of ["B", "T"]) {
+         const c = $(z + k + m);
+         c.disabled = bloqueada || n < min;
+         if (n < min) c.classList.remove("no-valido");
+      }
+   }
+   return n;
+}
+
+function leeAla(z, nombre, n, errores) {
+   const chapas = [];
+   if (n >= 1) chapas.push({ b: lee(z + "IntB", `ancho de la chapa${n === 2 ? " interior" : ""} (${nombre})`, errores), t: lee(z + "IntT", `espesor de la chapa${n === 2 ? " interior" : ""} (${nombre})`, errores) });
+   if (n === 2) chapas.push({ b: lee(z + "ExtB", `ancho de la chapa exterior (${nombre})`, errores), t: lee(z + "ExtT", `espesor de la chapa exterior (${nombre})`, errores) });
+   return chapas;
+}
+
+function actualiza() {
+   const errores = [];
+   rellenaSeries();
+
+   // Ala inferior igual que la superior
+   const igual = $("infIgual").checked;
+   if (igual) {
+      document.querySelector(`input[name="infN"][value="${radio("supN")}"]`).checked = true;
+      for (const k of ["IntB", "IntT", "ExtB", "ExtT"]) $("inf" + k).value = $("sup" + k).value;
+   }
+   document.querySelectorAll('input[name="infN"]').forEach(r => r.disabled = igual);
+   const nSup = preparaAla("sup", false), nInf = preparaAla("inf", igual);
+
+   // Alma
+   const tipo = radio("almaTipo"), n = +radio("almaN"), esChapa = tipo === "chapa";
+   const upn = !esChapa && $("serie").value === "UPN";
+   document.querySelectorAll(".solo-chapa").forEach(c => c.hidden = !esChapa);
+   document.querySelectorAll(".solo-perfil").forEach(c => c.hidden = esChapa);
+   document.querySelectorAll(".solo-dos").forEach(c => c.classList.toggle("oculta", n !== 2));
+   document.querySelectorAll(".con-disp").forEach(c => c.classList.toggle("oculta", !(upn || (esChapa && n === 2))));
+   $("disp").hidden = esChapa;
+   $("dispCh").hidden = !esChapa;
+   const cajon = esChapa && n === 2 && $("dispCh").value === "cajon";      // verticales en los extremos de las horizontales
+   $("luz").hidden = cajon;
+   $("vuelo").hidden = !cajon;
+   $("luzRot").textContent = cajon ? "Vuelo (mm)" : "Luz libre (mm)";
+
+   const sup = leeAla("sup", "ala superior", nSup, errores);
+   const alma = { tipo, n, luz: n === 2 && !cajon ? lee("luz", "luz libre", errores) : 0 };
+   const vuelo = cajon ? lee("vuelo", "vuelo", errores) : 0;
+   if (esChapa) {
+      alma.h = lee("almaH", "altura del alma", errores);
+      alma.t = lee("almaT", "espesor del alma", errores);
+   } else {
+      alma.serie = $("serie").value;
+      alma.p = perfiles[alma.serie].find(p => p.perfil === $("perfil").value);
+      alma.disp = $("disp").value;
+   }
+   const inf = leeAla("inf", "ala inferior", nInf, errores);
+
+   propiedadesPieza(alma);
+
+   // En cajon la luz libre sale del ancho del ala mas estrecha (chapa interior, la que toca el alma)
+   let imposible = "";
+   if (cajon && !errores.length) {
+      const apoyos = [sup, inf].filter(c => c.length).map(c => c[0].b);
+      if (!apoyos.length) imposible = "En cajón hace falta al menos una chapa horizontal, arriba o abajo.";
+      else {
+         alma.luz = Math.min(...apoyos) - 2 * alma.t - 2 * vuelo;
+         if (alma.luz < 0) imposible = `Las dos verticales no caben: el ala necesita al menos ${fmtMm(2 * alma.t + 2 * vuelo)} mm de ancho.`;
+      }
+   }
+
+   const aviso = $("aviso");
+   aviso.className = "aviso";
+   aviso.textContent = "";
+   if (errores.length || imposible) {
+      const lista = [...new Set(errores)];
+      aviso.textContent = imposible || `Falta o no es válido: ${lista[0]}` + (lista.length > 1 ? ` y ${lista.length - 1} dato${lista.length > 2 ? "s" : ""} más (en rojo).` : ".");
+      aviso.classList.add("error");
+      $("lienzo").classList.add("sin-actualizar");
+      document.querySelectorAll("[data-r]").forEach(c => c.textContent = "—");
+      return;
+   }
+
+   const s = calculaSeccion({ sup, alma, inf });
+   ultima = { s, luz: alma.luz, dos: n === 2 };
+   $("lienzo").classList.remove("sin-actualizar");
+   dibuja();
+   document.querySelectorAll("[data-r]").forEach(c => {
+      const k = c.dataset.r;
+      c.textContent = k === "H" || k === "B" ? fmtMm(s[k]) : s[k].toFixed(2);
+   });
+   ajustaTabla();
+   if (s.sinUnir) {
+      aviso.textContent = `Ninguna chapa une las ${alma.tipo === "chapa" ? "dos almas" : "dos vigas"}: son piezas sueltas y los valores conjuntos (sobre todo los del eje z) pueden no ser reales.`;
+      aviso.classList.add("atencion");
+   }
+}
+
+// Propiedades de una sola pieza del alma (chapa o perfil)
+function propiedadesPieza(a) {
+   const p = a.tipo === "perfil" ? a.p : { H: a.h, B: a.t, Tw: null, Tf: null, A: a.h * a.t / 100, Iy: a.t * a.h ** 3 / 12e4, Iz: a.h * a.t ** 3 / 12e4 };
+   const v = { H: p.H, B: p.B, Tw: p.Tw, Tf: p.Tf, A: p.A, Iy: p.Iy, Iz: p.Iz };
+   for (const k in v) $("p" + k).textContent = v[k] === null || !(v[k] > 0) ? "—" : ["A", "Iy", "Iz"].includes(k) ? v[k].toFixed(2) : fmtMm(v[k]);
+}
+
+// Reduce la letra de la tabla de resultados lo justo para que quepa en el ancho del dibujo
+function ajustaTabla() {
+   const t = document.querySelector(".resultados"), ancho = t.parentElement.clientWidth;
+   for (let f = 15; f >= 10; f -= 0.5) {
+      t.style.fontSize = f + "px";
+      if (t.offsetWidth <= ancho) break;
+   }
+}
+
+function dibuja() { if (ultima) dibujaSeccion($("lienzo"), ultima.s, ultima.luz, ultima.dos); }
+
+$("datos").addEventListener("input", actualiza);
+$("datos").addEventListener("change", actualiza);
+$("datos").addEventListener("submit", ev => ev.preventDefault());
+new ResizeObserver(() => { ajustaTabla(); dibuja(); }).observe($("lienzo"));
+actualiza();
+</script>
 </body>
 </html>

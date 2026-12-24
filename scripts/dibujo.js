@@ -5,7 +5,7 @@ const COLOR_ALMA = "#021d6d";
 const COLOR_ALA = "#720a61";
 const COLOR_PLAST = "#bc0b0b";
 const COLOR_COTA = "#222";
-const LETRA = "px system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+const LETRA = "px Arial, sans-serif";
 
 function linea(ctx, x1, y1, x2, y2, color, grosor = 1, trazos = []) {
    ctx.beginPath();

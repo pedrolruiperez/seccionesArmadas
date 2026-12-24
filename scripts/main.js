@@ -145,7 +145,7 @@ function propiedadesPieza(a) {
 // Reduce la letra de la tabla de resultados lo justo para que quepa en el ancho del dibujo
 function ajustaTabla() {
    const t = document.querySelector(".resultados"), ancho = t.parentElement.clientWidth;
-   for (let f = 14; f >= 10; f -= 0.5) {
+   for (let f = 15; f >= 10; f -= 0.5) {
       t.style.fontSize = f + "px";
       if (t.offsetWidth <= ancho) break;
    }
