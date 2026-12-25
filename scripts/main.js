@@ -115,13 +115,15 @@ function actualiza() {
       const lista = [...new Set(errores)];
       aviso.textContent = imposible || `Falta o no es válido: ${lista[0]}` + (lista.length > 1 ? ` y ${lista.length - 1} dato${lista.length > 2 ? "s" : ""} más (en rojo).` : ".");
       aviso.classList.add("error");
+      $("exportar").disabled = true;
       $("lienzo").classList.add("sin-actualizar");
       document.querySelectorAll("[data-r]").forEach(c => c.textContent = "—");
       return;
    }
 
    const s = calculaSeccion({ sup, alma, inf });
-   ultima = { s, luz: alma.luz, dos: n === 2 };
+   ultima = { s, luz: alma.luz, dos: n === 2, d: { sup, alma, inf, vuelo: cajon ? vuelo : null } };
+   $("exportar").disabled = false;
    $("lienzo").classList.remove("sin-actualizar");
    dibuja();
    document.querySelectorAll("[data-r]").forEach(c => {
@@ -155,6 +157,7 @@ function dibuja() { if (ultima) dibujaSeccion($("lienzo"), ultima.s, ultima.luz,
 
 $("datos").addEventListener("input", actualiza);
 $("datos").addEventListener("change", actualiza);
+$("exportar").addEventListener("click", () => descargaDXF(ultima.s, ultima.d));
 $("datos").addEventListener("submit", ev => ev.preventDefault());
 new ResizeObserver(() => { ajustaTabla(); dibuja(); }).observe($("lienzo"));
 actualiza();
