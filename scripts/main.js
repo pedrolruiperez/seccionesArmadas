@@ -155,9 +155,41 @@ function ajustaTabla() {
 
 function dibuja() { if (ultima) dibujaSeccion($("lienzo"), ultima.s, ultima.luz, ultima.dos); }
 
-$("datos").addEventListener("input", actualiza);
-$("datos").addEventListener("change", actualiza);
+// ===================================================================
+// Guarda los datos en el navegador y los recupera al entrar
+// ===================================================================
+const CLAVE_ESTADO = "configFormState_SA";
+
+function guardarEstadoFormulario() {
+   const datos = {};
+   document.querySelectorAll("#datos input, #datos select").forEach(c => {
+      if (c.type === "radio") { if (c.checked) datos[c.name] = c.value; }
+      else datos[c.id] = c.type === "checkbox" ? c.checked : c.value;
+   });
+   try { localStorage.setItem(CLAVE_ESTADO, JSON.stringify(datos)); } catch (e) { /* almacenamiento no disponible */ }
+}
+
+function cargarEstadoFormulario() {
+   let datos = null;
+   try { datos = JSON.parse(localStorage.getItem(CLAVE_ESTADO)); } catch (e) { /* sin datos o ilegibles */ }
+   if (!datos || typeof datos !== "object") return;
+   const eligeOpcion = id => { if ([...$(id).options].some(o => o.value === datos[id])) $(id).value = datos[id]; };
+
+   document.querySelectorAll('#datos input[type="radio"]').forEach(c => { if (datos[c.name] === c.value) c.checked = true; });
+   document.querySelectorAll('#datos input[type="number"]').forEach(c => { if (typeof datos[c.id] === "string") c.value = datos[c.id]; });
+   $("infIgual").checked = datos.infIgual === true;
+   // La lista de series depende del numero de perfiles, y la de perfiles, de la serie
+   rellenaSeries();
+   eligeOpcion("serie");
+   rellenaSeries();
+   for (const id of ["perfil", "disp", "dispCh"]) eligeOpcion(id);
+}
+
+function alCambiar() { actualiza(); guardarEstadoFormulario(); }
+$("datos").addEventListener("input", alCambiar);
+$("datos").addEventListener("change", alCambiar);
 $("exportar").addEventListener("click", () => descargaDXF(ultima.s, ultima.d));
 $("datos").addEventListener("submit", ev => ev.preventDefault());
 new ResizeObserver(() => { ajustaTabla(); dibuja(); }).observe($("lienzo"));
+cargarEstadoFormulario();
 actualiza();
